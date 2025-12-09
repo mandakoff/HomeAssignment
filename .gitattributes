@@ -1,0 +1,22 @@
+# Set default behavior to automatically detect text files and perform LF normalization
+* text=auto
+
+# Unity 3D - Text Files
+*.shader text
+*.cginc text
+*.compute text
+
+# Unity 3D - Binary Files
+*.prefab binary
+*.unity binary
+*.asset binary
+*.psd binary
+*.jpg binary
+*.png binary
+*.tga binary
+*.ogg binary
+*.mp3 binary
+*.wav binary
+*.dll binary
+*.exe binary
+*.apk binary
