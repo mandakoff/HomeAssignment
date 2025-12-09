@@ -1,4 +1,4 @@
-# HomeAssignment_1 — Endless Runner
+# HomeAssignment — Endless Runner
 
 ## 1. Автор
 **Фамилия Имя:**  
