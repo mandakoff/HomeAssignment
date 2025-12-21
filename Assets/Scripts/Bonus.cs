@@ -45,7 +45,7 @@ public class Bonus : MonoBehaviour
                 break;
         }
 
-        // уничтожаем бонус после подбора
-        Destroy(gameObject);
+        player.PlayBonusPickupFlash();
+        Destroy(gameObject); // уничтожаем бонус после подбора
     }
 }

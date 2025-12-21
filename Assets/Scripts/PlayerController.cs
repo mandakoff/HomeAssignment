@@ -28,6 +28,16 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float flashDuration = 0.1f;
     [SerializeField] private int flashCount = 3;
 
+    [Header("Bonus Visuals")]
+    [SerializeField] private Color pickupBonusColor = Color.green;
+    [SerializeField] private float pickupFlashTime = 0.12f;
+
+    [SerializeField] private Color speedColor = Color.cyan;
+    [SerializeField] private Color invulnColor = Color.yellow;
+
+    private Coroutine pickupFlashCoroutine;
+
+
     private Rigidbody rb;
     private int jumpsRemaining;
     private float horizontalInput;
@@ -136,6 +146,10 @@ public class PlayerController : MonoBehaviour
 
     private void Die()
     {
+        // остановить начисление очков
+        ScoreManager sm = FindFirstObjectByType<ScoreManager>();
+        if (sm != null) sm.StopScoring();
+
         Scene currentScene = SceneManager.GetActiveScene();
         SceneManager.LoadScene(currentScene.buildIndex);
     }
@@ -187,18 +201,57 @@ public class PlayerController : MonoBehaviour
         float oldModifier = speedModifier;
         speedModifier = multiplier;
 
+        ApplyEffectColor();
+
         yield return new WaitForSeconds(duration);
 
         speedModifier = oldModifier;
+
+        ApplyEffectColor();
+
         speedBoostCoroutine = null;
     }
 
     private IEnumerator Invulnerability(float duration)
     {
         isInvulnerable = true;
-        // тут можно добавить визуальный эффект неуязвимости
+        ApplyEffectColor();
         yield return new WaitForSeconds(duration);
         isInvulnerable = false;
+        ApplyEffectColor();
         invulnCoroutine = null;
     }
+
+    private void ApplyEffectColor()
+    {
+        if (playerRenderer == null) return;
+
+        // приоритет: неуязвимость > ускорение > обычный цвет
+        if (isInvulnerable)
+            playerRenderer.material.color = invulnColor;
+        else if (speedModifier > 1f)
+            playerRenderer.material.color = speedColor;
+        else
+            playerRenderer.material.color = originalColor;
+    }
+
+    public void PlayBonusPickupFlash()
+    {
+        if (playerRenderer == null) return;
+
+        if (pickupFlashCoroutine != null)
+            StopCoroutine(pickupFlashCoroutine);
+
+        pickupFlashCoroutine = StartCoroutine(BonusPickupFlash());
+    }
+
+    private System.Collections.IEnumerator BonusPickupFlash()
+    {
+        Color before = playerRenderer.material.color;
+        playerRenderer.material.color = pickupBonusColor;
+        yield return new WaitForSeconds(pickupFlashTime);
+        playerRenderer.material.color = before;
+        pickupFlashCoroutine = null;
+    }
+
 }
